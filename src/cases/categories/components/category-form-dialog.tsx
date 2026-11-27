@@ -4,10 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useCreateCategory, useUpdateCategory } from "../hooks/use-categories";
-import { CATEGORY_ICONS } from "./category-icons";
+import { CategoryIcon } from "./category-icon";
 import type { CategoryDTO } from "../dtos/category.dto";
 
 interface CategoryFormDialogProps {
@@ -16,28 +15,16 @@ interface CategoryFormDialogProps {
     category?: CategoryDTO | null; // preenchido = EDIÇÃO
 }
 
-// Itens do select de ícone: o "label" é o que aparece na tela
-const iconItems = [
-    { value: null, label: "Sem ícone" },
-    ...CATEGORY_ICONS.map(({ value, label, icon: Icon }) => ({
-        value,
-        label: (
-            <span className="flex items-center gap-2">
-                <Icon className="size-4" /> {label}
-            </span>
-        ),
-    })),
-];
-
 export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFormDialogProps) {
     const isEditing = !!category;
 
     const [name, setName] = useState(category?.name ?? "");
-    const [icon, setIcon] = useState<string | null>(category?.icon ?? null);
+    // URL da imagem do ícone (o backend exige uma URL válida)
+    const [icon, setIcon] = useState(category?.icon ?? "");
     // Guardado como texto porque vem de um <input>; convertido para número ao salvar
     const [displayOrder, setDisplayOrder] = useState(String(category?.displayOrder ?? 0));
     const [active, setActive] = useState(category?.active ?? true);
-    const [errors, setErrors] = useState<{ name?: string; displayOrder?: string }>({});
+    const [errors, setErrors] = useState<{ name?: string; icon?: string; displayOrder?: string }>({});
 
     const createCategory = useCreateCategory();
     const updateCategory = useUpdateCategory();
@@ -53,6 +40,9 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
         if (!name.trim()) {
             newErrors.name = "Informe o nome da categoria.";
         }
+        if (icon.trim() && !/^https?:\/\/.+\..+/.test(icon.trim())) {
+            newErrors.icon = "O ícone deve ser uma URL de imagem (começando com http:// ou https://).";
+        }
         if (displayOrder === "" || !Number.isInteger(order) || order < 0) {
             newErrors.displayOrder = "A ordem deve ser um número inteiro (0 ou maior).";
         }
@@ -60,7 +50,8 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
         setErrors(newErrors);
         if (Object.keys(newErrors).length > 0) return;
 
-        const data = { name: name.trim(), icon, displayOrder: order, active };
+        // Campo vazio vira null: a categoria fica sem ícone
+        const data = { name: name.trim(), icon: icon.trim() || null, displayOrder: order, active };
         const options = { onSuccess: () => onOpenChange(false) };
 
         if (isEditing) {
@@ -90,23 +81,25 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
                         {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="grid gap-2">
-                            <Label>Ícone</Label>
-                            <Select items={iconItems} value={icon} onValueChange={setIcon}>
-                                <SelectTrigger className="w-full">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {iconItems.map((item) => (
-                                        <SelectItem key={item.value ?? "none"} value={item.value}>
-                                            {item.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                    <div className="grid gap-2">
+                        <Label htmlFor="category-icon">URL do ícone</Label>
+                        <div className="flex items-center gap-3">
+                            {/* Prévia do ícone: atualiza enquanto digita (a key recria a imagem a cada URL) */}
+                            <CategoryIcon key={icon} src={icon.trim() || null} className="size-9 shrink-0" />
+                            <Input
+                                id="category-icon"
+                                value={icon}
+                                placeholder="https://..."
+                                onChange={(event) => {
+                                    setIcon(event.target.value);
+                                    setErrors((prev) => ({ ...prev, icon: undefined })); // apaga o erro ao corrigir
+                                }}
+                            />
                         </div>
+                        {errors.icon && <p className="text-sm text-destructive">{errors.icon}</p>}
+                    </div>
 
+                    <div className="grid grid-cols-2 gap-4">
                         <div className="grid gap-2">
                             <Label htmlFor="category-order">Ordem de exibição *</Label>
                             <Input
@@ -119,11 +112,11 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
                             />
                             {errors.displayOrder && <p className="text-sm text-destructive">{errors.displayOrder}</p>}
                         </div>
-                    </div>
 
-                    <div className="flex items-center gap-3">
-                        <Switch id="category-active" checked={active} onCheckedChange={setActive} />
-                        <Label htmlFor="category-active">Ativa</Label>
+                        <div className="flex items-center gap-3 pt-6">
+                            <Switch id="category-active" checked={active} onCheckedChange={setActive} />
+                            <Label htmlFor="category-active">Ativa</Label>
+                        </div>
                     </div>
 
                     <DialogFooter>

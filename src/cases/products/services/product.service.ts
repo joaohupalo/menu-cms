@@ -4,10 +4,15 @@ import type { ProductDTO, ProductFormDTO } from "../dtos/product.dto";
 const ENDPOINT = "/products";
 
 export const ProductService = {
-    // Se receber categoryId, a API devolve só os produtos daquela categoria
+    // Se receber categoryId, a API devolve só os produtos daquela categoria.
+    // includeInactive: o cardápio só mostra produtos ativos, mas o CMS precisa
+    // listar TODOS para poder editar e reativar os desativados.
     async listAll(categoryId?: string | null): Promise<ProductDTO[]> {
         const result = await api.get<ProductDTO[]>(ENDPOINT, {
-            params: categoryId ? { categoryId } : {}, // vira ?categoryId=... na URL
+            params: {
+                includeInactive: true,
+                ...(categoryId && { categoryId }), // vira ?categoryId=... na URL
+            },
         });
         return result.data;
     },

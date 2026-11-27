@@ -67,7 +67,7 @@ export function CategoriesPage() {
                             <TableRow key={category.id}>
                                 <TableCell>{category.displayOrder}</TableCell>
                                 <TableCell>
-                                    <CategoryIcon name={category.icon} className="size-5 text-brand" />
+                                    <CategoryIcon src={category.icon} className="size-8" />
                                 </TableCell>
                                 <TableCell className="font-medium">{category.name}</TableCell>
                                 <TableCell>

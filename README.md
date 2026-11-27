@@ -8,8 +8,8 @@ O CMS consome a API NestJS (`menu-backend`) desenvolvida no primeiro bimestre. N
 
 | Área | O que faz |
 |---|---|
-| **Categorias** | Listar, cadastrar, editar e excluir (nome, ícone, ordem de exibição e situação) |
-| **Produtos** | Listar, cadastrar, editar e excluir, com filtro por categoria, preço em reais e indicadores de vegetariano e novidade |
+| **Categorias** | Listar, cadastrar, editar e excluir (nome, ícone por URL de imagem, ordem de exibição e situação) |
+| **Produtos** | Listar (incluindo os inativos), cadastrar, editar e excluir, com filtro por categoria, preço em reais e indicadores de vegetariano e novidade |
 | **Mesas** | Listar, cadastrar, editar e excluir |
 | **Comandas** | Listar as comandas em aberto (mesa, data de abertura e total acumulado) e abrir o detalhe de cada uma |
 | **Pedidos** | Ver os pedidos de uma comanda (itens, quantidades, preços e totais) e alterar o status |
@@ -97,10 +97,10 @@ Já eram usadas no `menu-frontend` em sala: `react-router-dom` (rotas e menu de 
 | Método | Rota | Uso |
 |---|---|---|
 | GET, POST, PATCH, DELETE | `/categories` | Categorias |
-| GET, POST, PATCH, DELETE | `/products` (`?categoryId=`) | Produtos e filtro por categoria |
+| GET, POST, PATCH, DELETE | `/products` (`?categoryId=` e `?includeInactive=true`) | Produtos, filtro por categoria e inclusão dos inativos |
 | GET, POST, PATCH, DELETE | `/spots` | Mesas |
 | GET | `/guest-checks?status=OPENED` e `/guest-checks/:id` | Comandas em aberto e detalhe |
 | GET | `/orders` (`?guestCheckId=`) | Pedidos (de uma comanda ou todos, no Kanban) |
 | PATCH | `/orders/:id/status` | Alteração de status do pedido |
 
-Para atender ao CMS, o `menu-backend` foi atualizado com os campos `icon` e `displayOrder` em categorias, os campos `vegetarian` e `isNew` em produtos, a listagem de comandas com o total acumulado, o filtro de pedidos por comanda e as transições livres entre os status (`NEW`, `PREPARING`, `READY`, `DELIVERED`).
+Para atender ao CMS, o `menu-backend` foi atualizado com os campos `icon` (URL da imagem) e `displayOrder` em categorias, o parâmetro `includeInactive` na listagem de produtos (o cardápio recebe só os ativos; o CMS precisa de todos), os campos `vegetarian` e `isNew` em produtos, a listagem de comandas com o total acumulado, o filtro de pedidos por comanda e as transições livres entre os status (`NEW`, `PREPARING`, `READY`, `DELIVERED`).

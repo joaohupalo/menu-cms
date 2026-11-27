@@ -1,14 +1,26 @@
+import { useState } from "react";
 import { Utensils } from "lucide-react";
-import { CATEGORY_ICONS } from "./category-icons";
 
 interface CategoryIconProps {
-    name: string | null;
+    src: string | null;   // URL da imagem do ícone (vem da API)
     className?: string;
 }
 
-// Desenha o ícone a partir do nome salvo na API.
-// Se a categoria não tiver ícone (ou o nome não existir na lista), usa os talheres.
-export function CategoryIcon({ name, className }: CategoryIconProps) {
-    const Icon = CATEGORY_ICONS.find((item) => item.value === name)?.icon ?? Utensils;
-    return <Icon className={className} />;
+// Mostra a imagem do ícone da categoria, igual ao cardápio (menu-frontend).
+// Se a categoria não tiver ícone, ou se a URL não carregar, mostra os talheres.
+export function CategoryIcon({ src, className }: CategoryIconProps) {
+    const [failed, setFailed] = useState(false);
+
+    if (!src || failed) {
+        return <Utensils className={`text-brand ${className ?? ""}`} />;
+    }
+
+    return (
+        <img
+            src={src}
+            alt=""
+            className={`object-contain ${className ?? ""}`}
+            onError={() => setFailed(true)}
+        />
+    );
 }
